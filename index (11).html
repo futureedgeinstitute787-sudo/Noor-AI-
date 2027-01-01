@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Noor AI</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--c:#48d8ff;--line:#48d8ff40;--bg:#000308}
+body{background:radial-gradient(ellipse at 50% 40%,#08243d,var(--bg) 65%);color:#dcf5ff;font:14px system-ui,sans-serif;min-height:100dvh}
+button,input,select,textarea{font:inherit;color:inherit;background:#04121f;border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+button{cursor:pointer}button:hover{border-color:var(--c);box-shadow:0 0 12px #48d8ff55}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 16px;border-bottom:1px solid var(--line);letter-spacing:3px}
+header b{color:var(--c);font-size:18px}
+#clock{font-size:12px;opacity:.7;letter-spacing:1px}
+main{display:grid;grid-template-columns:280px 1fr 330px;gap:12px;padding:12px;height:calc(100dvh - 55px)}
+.panel{background:#03101cb0;border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;min-height:0}
+h3{font-size:12px;letter-spacing:3px;color:var(--c);text-transform:uppercase;margin-bottom:10px}
+#center{display:flex;flex-direction:column;gap:10px;min-width:0;min-height:0}
+#stage{position:relative;flex:1;min-height:420px}
+canvas{position:absolute;inset:0;width:100%;height:100%}
+svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+svg path{stroke:var(--c);stroke-width:1;fill:none;opacity:.45;stroke-dasharray:5 6;animation:flow 1.5s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-22}}
+.node{position:absolute;z-index:2;width:112px;text-align:center;letter-spacing:2px;font-size:11px;text-transform:uppercase}
+.node span{display:block;font-size:22px}
+#n1{left:0;top:10%}#n2{right:0;top:10%}#n3{left:0;bottom:22%}#n4{right:0;bottom:22%}
+#start{position:absolute;z-index:2;left:50%;bottom:8px;transform:translateX(-50%);padding:12px 34px;letter-spacing:3px;border-color:var(--c);border-radius:30px;white-space:nowrap}
+#status{text-align:center;color:var(--c);font-size:12px;letter-spacing:2px}
+#hub{height:120px;flex:none;overflow:auto}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+#chat{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px;min-height:200px}
+.m{padding:9px 12px;border-radius:12px;max-width:90%;white-space:pre-wrap;overflow-wrap:anywhere;unicode-bidi:plaintext;background:#08213a}
+.me{align-self:flex-end;background:#0f456c}
+a{color:var(--c)}
+form{display:flex;gap:6px;margin-top:8px}#text{flex:1;min-width:0}
+.pick{text-align:left;width:100%;margin-bottom:8px;unicode-bidi:plaintext}
+.pick small{display:block;color:var(--c);margin-bottom:3px}
+#summary{opacity:.8;overflow:auto;white-space:pre-wrap;unicode-bidi:plaintext;margin-bottom:8px}
+#world{overflow:auto;flex:1}
+dialog{margin:auto;width:min(94vw,520px);max-height:88dvh;background:#041221;color:inherit;border:1px solid var(--c);border-radius:16px;padding:18px}
+dialog::backdrop{background:#000b}
+dialog label{display:block;margin:10px 0 4px}
+dialog input,dialog select,dialog textarea{width:100%}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cards button.on{border-color:var(--c);background:#0c3553}
+.row{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.tab[hidden]{display:none}
+@media(max-width:1000px){main{grid-template-columns:1fr;height:auto}#chat{max-height:55dvh}#center{order:-1}.node{width:78px;font-size:9px}#clock{display:none}}
+</style>
+</head>
+<body>
+<header><b id="title">NOOR AI</b><span id="clock"></span><button data-open="settings">⚙ Settings</button></header>
+<main>
+  <aside class="panel">
+    <h3>Your World</h3>
+    <div id="world"><div id="summary">Aaj ke 3 khaas points, aap ki yaadasht ke mutabiq.</div><div id="picks"></div></div>
+    <button id="refresh">↻ Aaj ka update lein</button>
+  </aside>
+
+  <section id="center">
+    <div id="stage">
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+        <path vector-effect="non-scaling-stroke" d="M12 16 H28 L45 38"/><path vector-effect="non-scaling-stroke" d="M88 16 H72 L55 38"/>
+        <path vector-effect="non-scaling-stroke" d="M12 72 H28 L42 60"/><path vector-effect="non-scaling-stroke" d="M88 72 H72 L58 60"/>
+      </svg>
+      <canvas id="face"></canvas>
+      <button class="node" id="n1" data-open="memory"><span>🧠</span>Memory</button>
+      <button class="node" id="n2" data-open="skills"><span>⚡</span>Skills</button>
+      <button class="node" id="n3" data-open="character"><span>👤</span>Character</button>
+      <button class="node" id="n4" data-open="settings"><span>⚙️</span>Setting</button>
+      <button id="start">▶ START AI</button>
+    </div>
+    <div id="status">STANDBY</div>
+    <div class="panel" id="hub">
+      <h3>Visual Hub</h3>
+      <div class="chips">
+        <button data-say="youtube naat">▶ YouTube</button><button data-say="google aaj ki khabrein">🔎 Google</button>
+        <button data-say="open whatsapp">💬 WhatsApp</button><button data-say="open gmail">✉ Gmail</button>
+        <button data-say="open maps">🗺 Maps</button><button data-say="time">🕒 Waqt</button><button data-say="timer 5">⏱ 5 min</button>
+      </div>
+    </div>
+  </section>
+
+  <aside class="panel">
+    <h3>Voice Chat</h3>
+    <div id="chat"></div>
+    <form id="form">
+      <button type="button" id="mic" aria-label="Mic">🎤</button>
+      <input id="text" placeholder="Yahan likhein..." autocomplete="off" dir="auto">
+      <button>➤</button>
+    </form>
+  </aside>
+</main>
+
+<dialog id="dlg">
+  <h3 id="dtitle"></h3>
+  <div class="tab" data-tab="memory">
+    <label>Jo Noor aap ke baare mein yaad rakhti hai (har line mein ek baat)</label><textarea id="mem" rows="8" dir="auto"></textarea>
+  </div>
+  <div class="tab" data-tab="skills">
+    <p style="line-height:2">▶ <b>youtube</b> naat<br>🔎 <b>google</b> mausam<br>💬 <b>whatsapp</b> 923001234567 Salam<br>🌐 <b>open</b> gmail / maps / facebook / whatsapp<br>⏱ <b>timer</b> 10 (minute)<br>📝 <b>note</b> kal bill dena hai<br>📋 <b>notes</b> (saved notes dekhein)<br>🕒 <b>time</b></p>
+  </div>
+  <div class="tab" data-tab="character">
+    <label>Look</label>
+    <div class="cards" id="look"><button type="button" data-v="female">👩 Female</button><button type="button" data-v="male">👨 Male</button></div>
+    <label>Role</label>
+    <select id="role"><option value="a helpful assistant">Assistant</option><option value="a wise, encouraging mentor">Mentor</option><option value="a warm best friend">Best friend</option><option value="custom">Apna character</option></select>
+    <label>Apna character (likhein kaisa ho)</label><textarea id="custom" rows="2" dir="auto"></textarea>
+    <label>Character ka naam</label><input id="name">
+    <label>Rang</label><input id="color" type="color">
+  </div>
+  <div class="tab" data-tab="settings">
+    <label>Gemini API key (aistudio.google.com)</label><input id="key" type="password">
+    <label>Aap ka naam</label><input id="user">
+    <label>Zubaan</label><select id="lang"><option value="ur-PK">Urdu</option><option value="en-US">English</option><option value="de-DE">Deutsch</option></select>
+    <label>Awaz</label><select id="voice"></select>
+    <label>Bolne ki raftaar</label><input id="rate" type="range" min="0.7" max="1.4" step="0.1">
+    <label>Push-to-talk key (daba kar rakhein)</label><select id="ptt"><option value="Backquote">` (Esc ke neeche)</option><option value="Insert">Insert</option></select>
+    <div class="row"><button type="button" id="clear">Chat saaf karein</button></div>
+  </div>
+  <div class="row"><button id="save">Save</button><button id="close">Band</button></div>
+</dialog>
+
+<script>
+const $ = id => document.getElementById(id);
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+const cfg = Object.assign({key:'', name:'Noor', user:'', role:'a warm best friend', custom:'', lang:'ur-PK', mem:'', look:'female', color:'#48d8ff', voice:'', rate:'1', ptt:'Backquote'}, load('cfg', {}));
+let history = load('history', []), model = '', busy = false, live = false, mode = '', rec = null;
+const API = 'https://generativelanguage.googleapis.com/v1beta/';
+
+/* ---------- Character made of light ---------- */
+const cv = $('face'), g = cv.getContext('2d');
+let pts = [], look = 'female';
+function buildFigure() {
+  look = cfg.look;
+  const o = document.createElement('canvas'); o.width = 400; o.height = 500;
+  const x = o.getContext('2d'), f = look === 'female';
+  const shape = (d, a) => { x.globalAlpha = a; x.fill(new Path2D(d)); };
+  x.fillStyle = '#fff';
+  if (f) shape('M200 45C110 45 95 130 100 200C104 270 80 310 68 350C120 372 160 345 165 300L235 300C240 345 280 372 332 350C320 310 296 270 300 200C305 130 290 45 200 45Z', .35);
+  shape(f ? 'M200 85C150 85 132 125 136 180C140 240 172 285 200 285C228 285 260 240 264 180C268 125 250 85 200 85Z'
+          : 'M200 72C148 72 130 115 134 175C136 215 145 245 165 268L185 286L215 286L235 268C255 245 264 215 266 175C270 115 252 72 200 72Z', .75);
+  shape(f ? 'M176 270L224 270L228 330C260 350 330 355 352 420L365 500L35 500L48 420C70 355 140 350 172 330Z'
+          : 'M166 265L234 265L240 320C285 345 365 345 385 420L395 500L5 500L15 420C35 345 115 345 160 320Z', .55);
+  shape(f ? 'M130 190C120 80 185 55 215 70C270 75 285 125 272 190C260 140 235 125 225 100C205 140 160 150 130 190Z'
+          : 'M132 150C120 60 180 45 225 52C275 60 280 100 268 150C255 110 230 105 200 105C165 105 145 118 132 150Z', 1);
+  const d = x.getImageData(0, 0, 400, 500).data;
+  pts = [];
+  for (let y = 40; y < 500; y += 6) for (let i = 0; i < 400; i += 6) {
+    const a = d[((y * 400 + i) * 4) + 3] / 255;
+    if (a > .2) pts.push({x:i + Math.random() * 4, y:y + Math.random() * 4, a:a * (1 - Math.max(0, y - 390) / 130), p:Math.random() * 7});
+  }
+}
+function draw(t) {
+  const r = devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight;
+  if (cv.width !== Math.round(w * r) || cv.height !== Math.round(h * r)) { cv.width = w * r; cv.height = h * r; }
+  g.setTransform(r, 0, 0, r, 0, 0); g.clearRect(0, 0, w, h);
+  const s = Math.min(w / 420, h / 510), f = look === 'female';
+  g.translate((w - 400 * s) / 2, (h - 510 * s) / 2); g.scale(s, s);
+  g.strokeStyle = g.fillStyle = cfg.color;
+  const speed = mode === 'think' ? 3 : 1;
+  for (let k = 0; k < 3; k++) {
+    g.globalAlpha = .25; g.lineWidth = 1.5; g.beginPath();
+    const a = t / 1500 * speed * (k % 2 ? -1 : 1) + k * 2;
+    g.arc(200, 190, 130 + k * 25 + (mode === 'listen' ? Math.sin(t / 120) * 6 : 0), a, a + 4); g.stroke();
+  }
+  for (const p of pts) {
+    const tw = .65 + .35 * Math.sin(t / 500 * speed + p.p);
+    g.globalAlpha = p.a * tw;
+    const wave = mode === 'speak' ? Math.sin(t / 90 + p.y / 14) * 1.6 : Math.sin(t / 900 + p.y / 40) * 1.2;
+    g.fillRect(p.x + wave, p.y, 2.4, 2.4);
+  }
+  g.shadowColor = cfg.color; g.shadowBlur = 16; g.globalAlpha = 1; g.fillStyle = '#fff'; g.strokeStyle = '#fff';
+  const blink = t % 4200 < 130 ? .15 : 1;
+  for (const ex of [170, 230]) { g.beginPath(); g.ellipse(ex, 175, 13, 5 * blink, 0, 0, 7); g.fill(); }
+  g.lineWidth = 2;
+  for (const ex of [170, 230]) { g.beginPath(); g.moveTo(ex - 17, f ? 161 : 162); g.quadraticCurveTo(ex, f ? 150 : 158, ex + 17, f ? 161 : 162); g.stroke(); }
+  g.globalAlpha = .6; g.beginPath(); g.moveTo(200, 185); g.lineTo(195, 212); g.lineTo(204, 214); g.stroke();
+  g.globalAlpha = 1; g.beginPath();
+  g.ellipse(200, 240, f ? 19 : 22, mode === 'speak' ? 3 + Math.abs(Math.sin(t / 110)) * 8 : 2.5, 0, 0, 7); g.stroke();
+  g.shadowBlur = 0;
+  requestAnimationFrame(draw);
+}
+
+/* ---------- Chat and skills ---------- */
+function add(text, me, link) {
+  const d = document.createElement('div');
+  d.className = 'm' + (me ? ' me' : '');
+  d.textContent = text;
+  if (link) {
+    const a = document.createElement('a');
+    a.href = link; a.target = '_blank'; a.rel = 'noopener'; a.textContent = '\nYahan kholein ↗';
+    d.append(a);
+  }
+  $('chat').append(d);
+  $('chat').scrollTop = 1e9;
+}
+function state(s, msg) { mode = s; $('status').textContent = msg; }
+const idle = () => state('', live ? 'ONLINE' : 'STANDBY');
+
+function skill(text) {
+  let m;
+  if (m = text.match(/^(youtube|google)\s+(.+)/i)) {
+    const base = m[1].toLowerCase() === 'youtube' ? 'https://www.youtube.com/results?search_query=' : 'https://www.google.com/search?q=';
+    add('Yeh raha:', false, base + encodeURIComponent(m[2]));
+  } else if (m = text.match(/^whatsapp\s+\+?(\d{10,15})\s*(.*)/i)) {
+    add('Message tayyar hai:', false, `https://wa.me/${m[1]}?text=${encodeURIComponent(m[2])}`);
+  } else if (m = text.match(/^open\s+(whatsapp|gmail|maps|facebook)$/i)) {
+    const u = {whatsapp:'https://web.whatsapp.com', gmail:'https://mail.google.com', maps:'https://maps.google.com', facebook:'https://facebook.com'};
+    add('Yeh raha:', false, u[m[1].toLowerCase()]);
+  } else if (m = text.match(/^timer\s+(\d{1,3})/i)) {
+    add(`${m[1]} minute ka timer lag gaya. Page khula rakhein.`);
+    setTimeout(() => { add('⏰ Waqt poora ho gaya!'); speak('Waqt poora ho gaya'); }, m[1] * 60000);
+  } else if (/^notes$/i.test(text)) {
+    add(load('notes', []).join('\n') || 'Koi note nahi hai.');
+  } else if (m = text.match(/^note\s+(.+)/i)) {
+    store('notes', [...load('notes', []), '• ' + m[1]]); add('Note save ho gaya.');
+  } else if (/^time$/i.test(text)) {
+    add(new Date().toLocaleString());
+  } else return false;
+  return true;
+}
+
+async function call(url, opts = {}) {
+  try {
+    const r = await fetch(url, {...opts, signal:AbortSignal.timeout(20000), headers:{'Content-Type':'application/json', 'x-goog-api-key':cfg.key}});
+    const j = await r.json();
+    if (!r.ok) throw Object.assign(Error(j.error?.message || r.status), {status:r.status});
+    return j;
+  } catch (e) {
+    if (e.name === 'TimeoutError') throw Error('Google se 20 second mein jawab nahi aaya. Internet check karein.');
+    throw e;
+  }
+}
+let models = [];
+async function getModels() {
+  if (models.length) return models;
+  const j = await call(API + 'models?pageSize=200');
+  const ver = n => parseFloat(n.split('-')[1]);
+  models = (j.models || []).filter(m => m.supportedGenerationMethods?.includes('generateContent')).map(m => m.name)
+    .filter(n => /gemini-[\d.]+-flash(-lite)?$/.test(n))
+    .sort((a, b) => ver(b) - ver(a) || a.length - b.length);
+  if (!models.length) throw Error('Koi flash model nahi mila');
+  return models;
+}
+async function gemini(system, contents, search) {
+  const list = await getModels();
+  const order = [...new Set([model, ...list].filter(Boolean))].slice(0, 4);
+  let last;
+  for (const m of order) {
+    try {
+      const j = await call(API + m + ':generateContent', {method:'POST',
+        body:JSON.stringify({system_instruction:{parts:[{text:system}]}, contents, ...(search && {tools:[{google_search:{}}]})})});
+      const out = (j.candidates?.[0]?.content?.parts || []).filter(p => !p.thought).map(p => p.text || '').join('');
+      if (!out) throw Error('Jawab khali aaya');
+      model = m;
+      return out;
+    } catch (e) {
+      last = e;
+      if ([400, 401, 403].includes(e.status)) break;
+    }
+  }
+  throw last;
+}
+const langName = () => ({'ur-PK':'Urdu (Urdu script)', 'en-US':'English', 'de-DE':'German'})[cfg.lang];
+function needKey() {
+  if (cfg.key) return false;
+  add('Pehle Settings mein Gemini API key daalein.'); open_('settings'); return true;
+}
+
+async function ask(text) {
+  text = text.trim();
+  if (!text || busy) return;
+  add(text, true);
+  if (skill(text) || needKey()) return;
+  busy = true;
+  state('think', 'THINKING...');
+  const contents = [...history, {role:'user', parts:[{text}]}];
+  const role = cfg.role === 'custom' ? cfg.custom : cfg.role;
+  const system = `You are ${cfg.name}, ${role}. You are an AI character. User's name: ${cfg.user || 'unknown'}.
+Reply in ${langName()}, short and natural, as spoken conversation, without markdown.
+Things you remember about the user:\n${cfg.mem || '(nothing yet)'}
+If the user shares a new lasting fact about themselves, add a final line: MEMORY: <the fact>`;
+  try {
+    let reply = await gemini(system, contents);
+    reply = reply.replace(/^MEMORY:\s*(.+)$/gm, (_, f) => { cfg.mem += (cfg.mem ? '\n' : '') + f.trim(); store('cfg', cfg); return ''; }).trim() || 'Yaad rakh liya.';
+    history = [...contents, {role:'model', parts:[{text:reply}]}].slice(-20);
+    store('history', history);
+    add(reply);
+    busy = false;
+    speak(reply);
+  } catch (e) {
+    busy = false;
+    stopLive();
+    add('Masla: ' + e.message);
+  }
+}
+
+/* ---------- Voice ---------- */
+const again = () => { idle(); if (live) setTimeout(() => { if (live && !busy && !rec) listen(); }, 400); };
+let warned = false;
+function speak(text) {
+  if (!window.speechSynthesis) return again();
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = cfg.lang; u.rate = +cfg.rate; u.pitch = cfg.look === 'male' ? .8 : 1.1;
+  const all = speechSynthesis.getVoices();
+  const v = all.find(v => v.name === cfg.voice && v.lang.startsWith(cfg.lang.slice(0, 2))) || all.find(v => v.lang.startsWith(cfg.lang.slice(0, 2)));
+  if (v) u.voice = v;
+  else if (all.length && cfg.lang === 'ur-PK' && !warned) { warned = true; add('Is browser mein Urdu awaz nahi mili. Microsoft Edge mein try karein, ya Settings mein English chunein.'); }
+  u.onstart = () => state('speak', 'SPEAKING');
+  u.onend = u.onerror = again;
+  speechSynthesis.speak(u);
+}
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+function listen(hold) {
+  if (!SR) { stopLive(); return add('Is browser mein awaz support nahi. Chrome istemal karein.'); }
+  if (rec || busy) return;
+  window.speechSynthesis?.cancel();
+  let said = '';
+  const r = rec = new SR();
+  r.lang = cfg.lang; r.continuous = !!hold;
+  r.onresult = e => { said = [...e.results].map(x => x[0].transcript).join(' '); };
+  r.onerror = e => { if (!['no-speech', 'aborted'].includes(e.error)) { stopLive(); add('Mic masla: ' + e.error); } };
+  r.onend = () => { rec = null; if (said) ask(said).then(() => { if (!busy && mode !== 'speak' && !window.speechSynthesis?.speaking) again(); }); else again(); };
+  r.start();
+  state('listen', 'LISTENING...');
+}
+function stopLive() {
+  live = false; $('start').textContent = '▶ START AI';
+  rec?.abort(); window.speechSynthesis?.cancel(); idle();
+}
+$('start').onclick = () => {
+  if (live) return stopLive();
+  if (needKey()) return;
+  live = true; $('start').textContent = '■ STOP AI'; idle(); listen();
+};
+$('mic').onclick = () => rec ? rec.stop() : listen();
+let held = false;
+addEventListener('keydown', e => {
+  if (e.code !== cfg.ptt || $('dlg').open) return;
+  e.preventDefault();
+  if (!e.repeat && !held) { held = true; listen(true); }
+});
+addEventListener('keyup', e => { if (e.code === cfg.ptt && held) { held = false; rec?.stop(); } });
+
+/* ---------- Your World ---------- */
+function showWorld(w) {
+  $('summary').textContent = w.summary;
+  $('picks').textContent = '';
+  w.picks.slice(0, 3).forEach(p => {
+    const b = document.createElement('button'), s = document.createElement('small');
+    b.className = 'pick'; s.textContent = p.label; b.append(s, p.text);
+    b.onclick = () => ask(p.text);
+    $('picks').append(b);
+  });
+}
+$('refresh').onclick = async () => {
+  if (needKey()) return;
+  $('refresh').disabled = true; $('summary').textContent = 'Dhoond rahi hoon...';
+  try {
+    const out = await gemini(`Search the web and give three short, useful, current items for this user. Write in ${langName()}. Today is ${new Date().toDateString()}. Return only JSON: {"summary":"...","picks":[{"label":"...","text":"..."}]}`,
+      [{role:'user', parts:[{text:'About me:\n' + (cfg.mem || 'Lives in Pakistan, interested in technology.')}]}], true);
+    const w = JSON.parse(out.slice(out.indexOf('{'), out.lastIndexOf('}') + 1));
+    showWorld(w); store('world', {day:new Date().toDateString(), ...w});
+  } catch (e) { $('summary').textContent = 'Update nahi mila: ' + e.message; }
+  $('refresh').disabled = false;
+};
+
+/* ---------- Panels ---------- */
+const fields = ['key','name','user','role','custom','lang','mem','color','voice','rate','ptt'];
+let chosen = cfg.look;
+const mark = () => [...$('look').children].forEach(b => b.classList.toggle('on', b.dataset.v === chosen));
+function apply() {
+  document.documentElement.style.setProperty('--c', cfg.color);
+  document.title = $('title').textContent = cfg.name.toUpperCase() + ' AI';
+}
+function open_(tab) {
+  stopLive();
+  $('voice').textContent = '';
+  $('voice').add(new Option('Default', ''));
+  (window.speechSynthesis?.getVoices() || []).forEach(v => $('voice').add(new Option(`${v.name} (${v.lang})`, v.name)));
+  fields.forEach(f => $(f).value = cfg[f]);
+  chosen = cfg.look; mark();
+  document.querySelectorAll('.tab').forEach(d => d.hidden = d.dataset.tab !== tab);
+  $('dtitle').textContent = tab;
+  if (!$('dlg').open) $('dlg').showModal();
+}
+document.querySelectorAll('[data-open]').forEach(b => b.onclick = () => open_(b.dataset.open));
+document.querySelectorAll('[data-say]').forEach(b => b.onclick = () => ask(b.dataset.say));
+$('look').onclick = e => { const b = e.target.closest('button'); if (b) { chosen = b.dataset.v; mark(); } };
+$('save').onclick = () => { fields.forEach(f => cfg[f] = $(f).value.trim()); cfg.look = chosen; cfg.name ||= 'Noor'; model = ''; models = []; store('cfg', cfg); apply(); buildFigure(); $('dlg').close(); };
+$('close').onclick = () => $('dlg').close();
+$('clear').onclick = () => { history = []; store('history', history); $('chat').textContent = ''; $('dlg').close(); };
+$('form').onsubmit = e => { e.preventDefault(); if (busy) return; const t = $('text').value; $('text').value = ''; ask(t); };
+
+setInterval(() => $('clock').textContent = new Date().toLocaleString(), 1000);
+apply(); buildFigure(); requestAnimationFrame(draw);
+history.forEach(h => add(h.parts[0].text, h.role === 'user'));
+const saved = load('world', null);
+if (saved?.day === new Date().toDateString()) showWorld(saved);
+</script>
+</body>
+</html>
