@@ -54,8 +54,8 @@ dialog input,dialog select,dialog textarea{width:100%}
 <main>
   <aside class="panel">
     <h3>Your World</h3>
-    <div id="world"><div id="summary">Aaj ke 3 khaas points, aap ki yaadasht ke mutabiq.</div><div id="picks"></div></div>
-    <button id="refresh">↻ Aaj ka update lein</button>
+    <div id="world"><div id="summary">Your 3 highlights for today, based on your memory.</div><div id="picks"></div></div>
+    <button id="refresh">↻ Get today's update</button>
   </aside>
 
   <section id="center">
@@ -75,9 +75,9 @@ dialog input,dialog select,dialog textarea{width:100%}
     <div class="panel" id="hub">
       <h3>Visual Hub</h3>
       <div class="chips">
-        <button data-say="youtube naat">▶ YouTube</button><button data-say="google aaj ki khabrein">🔎 Google</button>
+        <button data-say="youtube naat">▶ YouTube</button><button data-say="google today's news">🔎 Google</button>
         <button data-say="open whatsapp">💬 WhatsApp</button><button data-say="open gmail">✉ Gmail</button>
-        <button data-say="open maps">🗺 Maps</button><button data-say="time">🕒 Waqt</button><button data-say="timer 5">⏱ 5 min</button>
+        <button data-say="open maps">🗺 Maps</button><button data-say="time">🕒 Time</button><button data-say="timer 5">⏱ 5 min</button>
       </div>
     </div>
   </section>
@@ -87,7 +87,7 @@ dialog input,dialog select,dialog textarea{width:100%}
     <div id="chat"></div>
     <form id="form">
       <button type="button" id="mic" aria-label="Mic">🎤</button>
-      <input id="text" placeholder="Yahan likhein..." autocomplete="off" dir="auto">
+      <input id="text" placeholder="Type here..." autocomplete="off" dir="auto">
       <button>➤</button>
     </form>
   </aside>
@@ -96,37 +96,38 @@ dialog input,dialog select,dialog textarea{width:100%}
 <dialog id="dlg">
   <h3 id="dtitle"></h3>
   <div class="tab" data-tab="memory">
-    <label>Jo Noor aap ke baare mein yaad rakhti hai (har line mein ek baat)</label><textarea id="mem" rows="8" dir="auto"></textarea>
+    <label>What your AI remembers about you (one fact per line)</label><textarea id="mem" rows="8" dir="auto"></textarea>
   </div>
   <div class="tab" data-tab="skills">
-    <p style="line-height:2">▶ <b>youtube</b> naat<br>🔎 <b>google</b> mausam<br>💬 <b>whatsapp</b> 923001234567 Salam<br>🌐 <b>open</b> gmail / maps / facebook / whatsapp<br>⏱ <b>timer</b> 10 (minute)<br>📝 <b>note</b> kal bill dena hai<br>📋 <b>notes</b> (saved notes dekhein)<br>🕒 <b>time</b></p>
+    <p style="line-height:2">▶ <b>youtube</b> lofi music<br>🔎 <b>google</b> weather<br>💬 <b>whatsapp</b> 923001234567 Hello<br>🌐 <b>open</b> gmail / maps / facebook / whatsapp<br>⏱ <b>timer</b> 10 (minutes)<br>📝 <b>note</b> pay the bill tomorrow<br>📋 <b>notes</b> (see saved notes)<br>🕒 <b>time</b></p>
   </div>
   <div class="tab" data-tab="character">
     <label>Look</label>
     <div class="cards" id="look"><button type="button" data-v="female">👩 Female</button><button type="button" data-v="male">👨 Male</button></div>
     <label>Role</label>
-    <select id="role"><option value="a helpful assistant">Assistant</option><option value="a wise, encouraging mentor">Mentor</option><option value="a warm best friend">Best friend</option><option value="custom">Apna character</option></select>
-    <label>Apna character (likhein kaisa ho)</label><textarea id="custom" rows="2" dir="auto"></textarea>
-    <label>Character ka naam</label><input id="name">
-    <label>Rang</label><input id="color" type="color">
+    <select id="role"><option value="a helpful assistant">Assistant</option><option value="a wise, encouraging mentor">Mentor</option><option value="a warm best friend">Best friend</option><option value="custom">Custom character</option></select>
+    <label>Custom character (describe it)</label><textarea id="custom" rows="2" dir="auto"></textarea>
+    <label>Character name</label><input id="name">
+    <label>Color</label><input id="color" type="color">
   </div>
   <div class="tab" data-tab="settings">
     <label>Gemini API key (aistudio.google.com)</label><input id="key" type="password">
-    <label>Aap ka naam</label><input id="user">
-    <label>Zubaan</label><select id="lang"><option value="ur-PK">Urdu</option><option value="en-US">English</option><option value="de-DE">Deutsch</option></select>
-    <label>Awaz</label><select id="voice"></select>
-    <label>Bolne ki raftaar</label><input id="rate" type="range" min="0.7" max="1.4" step="0.1">
-    <label>Push-to-talk key (daba kar rakhein)</label><select id="ptt"><option value="Backquote">` (Esc ke neeche)</option><option value="Insert">Insert</option></select>
-    <div class="row"><button type="button" id="clear">Chat saaf karein</button></div>
+    <label>Your name</label><input id="user">
+    <label>Language</label><select id="lang"><option value="en-US">English</option><option value="ur-PK">Urdu</option><option value="de-DE">Deutsch</option></select>
+    <label>Voice</label><select id="voice"></select>
+    <label>Speaking speed</label><input id="rate" type="range" min="0.7" max="1.4" step="0.1">
+    <label>Push-to-talk key (hold it)</label><select id="ptt"><option value="Backquote">` (below Esc)</option><option value="Insert">Insert</option></select>
+    <div class="row"><button type="button" id="clear">Clear chat</button></div>
   </div>
-  <div class="row"><button id="save">Save</button><button id="close">Band</button></div>
+  <div class="row"><button id="save">Save</button><button id="close">Close</button></div>
 </dialog>
 
 <script>
 const $ = id => document.getElementById(id);
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
-const cfg = Object.assign({key:'', name:'Noor', user:'', role:'a warm best friend', custom:'', lang:'ur-PK', mem:'', look:'female', color:'#48d8ff', voice:'', rate:'1', ptt:'Backquote'}, load('cfg', {}));
+const cfg = Object.assign({key:'', name:'Noor', user:'', role:'a warm best friend', custom:'', lang:'en-US', mem:'', look:'female', color:'#48d8ff', voice:'', rate:'1', ptt:'Backquote'}, load('cfg', {}));
+if (!cfg.english) { cfg.lang = 'en-US'; cfg.voice = ''; cfg.english = true; store('cfg', cfg); }
 let history = load('history', []), model = '', busy = false, live = false, mode = '', rec = null;
 const API = 'https://generativelanguage.googleapis.com/v1beta/';
 
@@ -191,32 +192,34 @@ function add(text, me, link) {
   d.textContent = text;
   if (link) {
     const a = document.createElement('a');
-    a.href = link; a.target = '_blank'; a.rel = 'noopener'; a.textContent = '\nYahan kholein ↗';
+    a.href = link; a.target = '_blank'; a.rel = 'noopener'; a.textContent = '\nOpen here ↗';
     d.append(a);
   }
   $('chat').append(d);
   $('chat').scrollTop = 1e9;
 }
 function state(s, msg) { mode = s; $('status').textContent = msg; }
-const idle = () => state('', live ? 'ONLINE' : 'STANDBY');
+const idle = () => busy ? state('think', 'THINKING...') : state('', live ? 'ONLINE' : 'STANDBY');
+let wait = null;
+const waiting = t => { if (wait) wait.textContent = t; };
 
 function skill(text) {
   let m;
   if (m = text.match(/^(youtube|google)\s+(.+)/i)) {
     const base = m[1].toLowerCase() === 'youtube' ? 'https://www.youtube.com/results?search_query=' : 'https://www.google.com/search?q=';
-    add('Yeh raha:', false, base + encodeURIComponent(m[2]));
+    add('Here you go:', false, base + encodeURIComponent(m[2]));
   } else if (m = text.match(/^whatsapp\s+\+?(\d{10,15})\s*(.*)/i)) {
-    add('Message tayyar hai:', false, `https://wa.me/${m[1]}?text=${encodeURIComponent(m[2])}`);
+    add('Your message is ready:', false, `https://wa.me/${m[1]}?text=${encodeURIComponent(m[2])}`);
   } else if (m = text.match(/^open\s+(whatsapp|gmail|maps|facebook)$/i)) {
     const u = {whatsapp:'https://web.whatsapp.com', gmail:'https://mail.google.com', maps:'https://maps.google.com', facebook:'https://facebook.com'};
-    add('Yeh raha:', false, u[m[1].toLowerCase()]);
+    add('Here you go:', false, u[m[1].toLowerCase()]);
   } else if (m = text.match(/^timer\s+(\d{1,3})/i)) {
-    add(`${m[1]} minute ka timer lag gaya. Page khula rakhein.`);
-    setTimeout(() => { add('⏰ Waqt poora ho gaya!'); speak('Waqt poora ho gaya'); }, m[1] * 60000);
+    add(`${m[1]}-minute timer started. Keep this page open.`);
+    setTimeout(() => { add('⏰ Time is up!'); speak('Time is up'); }, m[1] * 60000);
   } else if (/^notes$/i.test(text)) {
-    add(load('notes', []).join('\n') || 'Koi note nahi hai.');
+    add(load('notes', []).join('\n') || 'No notes yet.');
   } else if (m = text.match(/^note\s+(.+)/i)) {
-    store('notes', [...load('notes', []), '• ' + m[1]]); add('Note save ho gaya.');
+    store('notes', [...load('notes', []), '• ' + m[1]]); add('Note saved.');
   } else if (/^time$/i.test(text)) {
     add(new Date().toLocaleString());
   } else return false;
@@ -230,7 +233,7 @@ async function call(url, opts = {}) {
     if (!r.ok) throw Object.assign(Error(j.error?.message || r.status), {status:r.status});
     return j;
   } catch (e) {
-    if (e.name === 'TimeoutError') throw Error('Google se 20 second mein jawab nahi aaya. Internet check karein.');
+    if (e.name === 'TimeoutError') throw Error('No reply from Google in 20 seconds. Check your internet.');
     throw e;
   }
 }
@@ -242,19 +245,20 @@ async function getModels() {
   models = (j.models || []).filter(m => m.supportedGenerationMethods?.includes('generateContent')).map(m => m.name)
     .filter(n => /gemini-[\d.]+-flash(-lite)?$/.test(n))
     .sort((a, b) => ver(b) - ver(a) || a.length - b.length);
-  if (!models.length) throw Error('Koi flash model nahi mila');
+  if (!models.length) throw Error('No flash model found');
   return models;
 }
 async function gemini(system, contents, search) {
   const list = await getModels();
   const order = [...new Set([model, ...list].filter(Boolean))].slice(0, 4);
   let last;
-  for (const m of order) {
+  for (const [i, m] of order.entries()) {
+    waiting(`Waiting for a reply... (attempt ${i + 1}/${order.length}: ${m.replace('models/', '')})`);
     try {
       const j = await call(API + m + ':generateContent', {method:'POST',
         body:JSON.stringify({system_instruction:{parts:[{text:system}]}, contents, ...(search && {tools:[{google_search:{}}]})})});
       const out = (j.candidates?.[0]?.content?.parts || []).filter(p => !p.thought).map(p => p.text || '').join('');
-      if (!out) throw Error('Jawab khali aaya');
+      if (!out) throw Error('The reply was empty');
       model = m;
       return out;
     } catch (e) {
@@ -267,7 +271,7 @@ async function gemini(system, contents, search) {
 const langName = () => ({'ur-PK':'Urdu (Urdu script)', 'en-US':'English', 'de-DE':'German'})[cfg.lang];
 function needKey() {
   if (cfg.key) return false;
-  add('Pehle Settings mein Gemini API key daalein.'); open_('settings'); return true;
+  add('Please add your Gemini API key in Settings first.'); open_('settings'); return true;
 }
 
 async function ask(text) {
@@ -277,6 +281,7 @@ async function ask(text) {
   if (skill(text) || needKey()) return;
   busy = true;
   state('think', 'THINKING...');
+  add('Connecting to Google...'); wait = $('chat').lastChild;
   const contents = [...history, {role:'user', parts:[{text}]}];
   const role = cfg.role === 'custom' ? cfg.custom : cfg.role;
   const system = `You are ${cfg.name}, ${role}. You are an AI character. User's name: ${cfg.user || 'unknown'}.
@@ -285,16 +290,18 @@ Things you remember about the user:\n${cfg.mem || '(nothing yet)'}
 If the user shares a new lasting fact about themselves, add a final line: MEMORY: <the fact>`;
   try {
     let reply = await gemini(system, contents);
-    reply = reply.replace(/^MEMORY:\s*(.+)$/gm, (_, f) => { cfg.mem += (cfg.mem ? '\n' : '') + f.trim(); store('cfg', cfg); return ''; }).trim() || 'Yaad rakh liya.';
+    reply = reply.replace(/^MEMORY:\s*(.+)$/gm, (_, f) => { cfg.mem += (cfg.mem ? '\n' : '') + f.trim(); store('cfg', cfg); return ''; }).trim() || 'I will remember that.';
     history = [...contents, {role:'model', parts:[{text:reply}]}].slice(-20);
     store('history', history);
+    wait.remove(); wait = null;
     add(reply);
     busy = false;
     speak(reply);
   } catch (e) {
     busy = false;
+    wait?.remove(); wait = null;
     stopLive();
-    add('Masla: ' + e.message);
+    add('Error: ' + e.message);
   }
 }
 
@@ -309,21 +316,21 @@ function speak(text) {
   const all = speechSynthesis.getVoices();
   const v = all.find(v => v.name === cfg.voice && v.lang.startsWith(cfg.lang.slice(0, 2))) || all.find(v => v.lang.startsWith(cfg.lang.slice(0, 2)));
   if (v) u.voice = v;
-  else if (all.length && cfg.lang === 'ur-PK' && !warned) { warned = true; add('Is browser mein Urdu awaz nahi mili. Microsoft Edge mein try karein, ya Settings mein English chunein.'); }
+  else if (all.length && cfg.lang === 'ur-PK' && !warned) { warned = true; add('No Urdu voice found in this browser. Try Microsoft Edge, or choose English in Settings.'); }
   u.onstart = () => state('speak', 'SPEAKING');
   u.onend = u.onerror = again;
   speechSynthesis.speak(u);
 }
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 function listen(hold) {
-  if (!SR) { stopLive(); return add('Is browser mein awaz support nahi. Chrome istemal karein.'); }
+  if (!SR) { stopLive(); return add('This browser does not support voice input. Please use Chrome.'); }
   if (rec || busy) return;
   window.speechSynthesis?.cancel();
   let said = '';
   const r = rec = new SR();
   r.lang = cfg.lang; r.continuous = !!hold;
   r.onresult = e => { said = [...e.results].map(x => x[0].transcript).join(' '); };
-  r.onerror = e => { if (!['no-speech', 'aborted'].includes(e.error)) { stopLive(); add('Mic masla: ' + e.error); } };
+  r.onerror = e => { if (!['no-speech', 'aborted'].includes(e.error)) { stopLive(); add('Mic error: ' + e.error); } };
   r.onend = () => { rec = null; if (said) ask(said).then(() => { if (!busy && mode !== 'speak' && !window.speechSynthesis?.speaking) again(); }); else again(); };
   r.start();
   state('listen', 'LISTENING...');
@@ -359,13 +366,13 @@ function showWorld(w) {
 }
 $('refresh').onclick = async () => {
   if (needKey()) return;
-  $('refresh').disabled = true; $('summary').textContent = 'Dhoond rahi hoon...';
+  $('refresh').disabled = true; $('summary').textContent = 'Searching...';
   try {
     const out = await gemini(`Search the web and give three short, useful, current items for this user. Write in ${langName()}. Today is ${new Date().toDateString()}. Return only JSON: {"summary":"...","picks":[{"label":"...","text":"..."}]}`,
       [{role:'user', parts:[{text:'About me:\n' + (cfg.mem || 'Lives in Pakistan, interested in technology.')}]}], true);
     const w = JSON.parse(out.slice(out.indexOf('{'), out.lastIndexOf('}') + 1));
     showWorld(w); store('world', {day:new Date().toDateString(), ...w});
-  } catch (e) { $('summary').textContent = 'Update nahi mila: ' + e.message; }
+  } catch (e) { $('summary').textContent = 'Could not get the update: ' + e.message; }
   $('refresh').disabled = false;
 };
 
